@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard - Patient Management System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f6fa;margin:0;padding:0;}
+header{background:linear-gradient(135deg,#64b5f6,#42a5f5);color:white;padding:1.5rem 2rem;text-align:center;}
+h1{margin:0;font-size:1.6rem;}
+.container{max-width:800px;margin:2rem auto;background:white;padding:2rem;border-radius:10px;box-shadow:0 2px 15px rgba(0,0,0,0.1);}
+p{margin:0.5rem 0;font-size:1rem;}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Patient Dashboard</h1>
+</header>
+
+<div class="container" id="patientInfo">
+<p>Loading patient info...</p>
+</div>
+
+<script>
+const supabaseUrl = "https://naxtfivibshbbldmuzcc.supabase.co";
+const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5heHRmaXZpYnNoYmJsZG11emNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY3NjMzNjMsImV4cCI6MjA3MjMzOTM2M30.GV-WKyZfsUO4prCEvTsISZdbuLNQPfEwmkg9DLrgfaQ";
+const supabase = supabase.createClient(supabaseUrl, supabaseAnonKey);
+
+const container = document.getElementById("patientInfo");
+const id = localStorage.getItem("patientId");
+if(!id){
+  container.innerHTML="<p>You must login first. <a href='login.html'>Login here</a></p>";
+}else{
+  supabase.from("patients").select("*").eq("id",id).single().then(({data,error})=>{
+    if(error || !data){
+      container.innerHTML="<p>Could not load patient data.</p>";
+    }else{
+      container.innerHTML = `
+        <p><strong>Name:</strong> ${data.name}</p>
+        <p><strong>Phone:</strong> ${data.phone}</p>
+        <p><strong>Age:</strong> ${data.age}</p>
+        <p><strong>Last Visit:</strong

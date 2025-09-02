@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Staff Dashboard - Patient Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f5f6fa;
+        color: #333;
+      }
+      header {
+        background: linear-gradient(135deg, #64b5f6, #42a5f5);
+        color: white;
+        padding: 1.5rem 2rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      .header-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .logo-container {
+        display: flex;
+        align-items: center;
+      }
+      .logo-img {
+        width: 80px;
+        height: 80px;
+        margin-right: 15px;
+        border-radius: 50%;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        object-fit: contain;
+      }
+      .logo-fallback {
+        width: 80px;
+        height: 80px;
+        margin-right: 15px;
+        border-radius: 50%;
+        position: relative;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        background: #dc143c;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .logo-white-ring {
+        width: 65px;
+        height: 65px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .logo-blue-center {
+        width: 45px;
+        height: 45px;
+        background: #1976d2;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+      }
+      .logo-eagle {
+        position: absolute;
+        top: -5px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #ffd700;
+        font-size: 16px;
+      }
+      .header-text {
+        font-size: 2rem;
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: 1px;
+      }
+      .header-subtitle {
+        font-size: 1rem;
+        opacity: 0.9;
+        margin: 0;
+        font-weight: 300;
+      }
+      nav {
+        background: white;
+        padding: 0;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+      .nav-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1rem 2rem;
+        text-align: center;
+      }
+      nav a {
+        color: #333;
+        margin-right: 1.5rem;
+        text-decoration: none;
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+      }
+      nav a:hover,
+      nav a.active {
+        background: #64b5f6;
+        color: white;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 2rem;
+      }
+      th,
+      td {
+        padding: 0.8rem;
+        border: 1px solid #ccc;
+        text-align: left;
+      }
+      th {
+        background: #64b5f6;
+        color: white;
+      }
+      input {
+        width: 100%;
+        border: none;
+        background: transparent;
+      }
+      input:focus {
+        outline: none;
+        background: #f0f8ff;
+      }
+      button.save-btn {
+        background: #42a5f5;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      button.save-btn:hover {
+        background: #1976d2;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-container">
+        <div class="logo-container">
+          <img
+            src="logo.png"
+            alt="Logo"
+            class="logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="logo-fallback" style="display: none">
+            <div class="logo-white-ring">
+              <div class="logo-blue-center">👥</div>
+            </div>
+            <div class="logo-eagle">🦅</div>
+          </div>
+          <div>
+            <h1 class="header-text">Patient Management System</h1>
+            <p class="header-subtitle">
+              Ministry of Health & Population - Arab Republic of Egypt
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav>
+      <div class="nav-container">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="contact.html">Contact</a>
+        <a href="login.html" class="login-button">Logout</a>
+      </div>
+    </nav>
+
+    <div class="main-content">
+      <h2>All Patients</h2>
+      <table id="patientsTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Age</th>
+            <th>Last Visit</th>
+            <th>Notes</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <script type="module">
+      import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+      const supabaseUrl = 'https://naxtfivibshbbldmuzcc.supabase.co';
+      const supabaseAnonKey =
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5heHRmaXZpYnNoYmJsZG11emNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY3NjMzNjMsImV4cCI6MjA3MjMzOTM2M30.GV-WKyZfsUO4prCEvTsISZdbuLNQPfEwmkg9DLrgfaQ';
+      const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+      if (localStorage.getItem('staffLoggedIn') !== 'true') {
+        window.location.href = 'login.html';
+      }
+
+      const tbody = document.querySelector('#patientsTable tbody');
+
+      async function loadPatients() {
+        const { data, error } = await supabase.from('patinents').select('*');
+        if (error) {
+          console.error(error);
+          return;
+        }
+        tbody.innerHTML = '';
+        data.forEach((p) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${p.id}</td>
+            <td><input value="${p.name || ''}" data-id="${
+            p.id
+          }" data-field="name"></td>
+            <td><input value="${p.phone || ''}" data-id="${
+            p.id
+          }" data-field="phone"></td>
+            <td><input value="${p.age || ''}" data-id="${
+            p.id
+          }" data-field="age"></td>
+            <td><input value="${p.last_visit || ''}" data-id="${
+            p.id
+          }" data-field="last_visit"></td>
+            <td><input value="${p.notes || ''}" data-id="${
+            p.id
+          }" data-field="notes"></td>
+            <td><button class="save-btn" data-id="${p.id}">Save</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        document.querySelectorAll('.save-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.dataset.id;
+            const inputs = document.querySelectorAll(`input[data-id="${id}"]`);
+            const updateObj = {};
+            inputs.forEach((i) => {
+              updateObj[i.dataset.field] = i.value;
+            });
+            const { error } = await supabase
+              .from('patinents')
+              .update(updateObj)
+              .eq('id', id);
+            if (error) {
+              alert('Update failed');
+            } else {
+              alert('Updated successfully');
+            }
+          });
+        });
+      }
+
+      loadPatients();
+    </script>
+  </body>
+</html>
